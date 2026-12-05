@@ -1,0 +1,38 @@
+name: Publish installable APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/android-apk.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-apk-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.release.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' android/android-apk.json)
+          build=$(jq -er '.release.build | numbers' android/android-apk.json)
+          digest=$(jq -er '.release.sha256 | select(test("^[a-f0-9]{64}$"))' android/android-apk.json)
+          apk="orange-$version.apk"
+          cp "android/orange-$build.apk" "$RUNNER_TEMP/$apk"
+          cd "$RUNNER_TEMP"
+          echo "$digest  $apk" | sha256sum -c -
+          tag="android-v$version"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$apk" -O published.apk
+            cmp "$apk" published.apk
+          else
+            jq -r '.release.notes' "$GITHUB_WORKSPACE/android/android-apk.json" > release-notes.txt
+            gh release create "$tag" "$apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "오렌지 Android $version" --notes-file release-notes.txt
+          fi
