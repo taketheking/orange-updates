@@ -1,0 +1,138 @@
+import{F as e,N as t,b as n,i as r,k as i,o as a,v as o}from"./three-vendor-Cx7fird3.js";import{n as s,r as c}from"./artworkCache-CMl-MEmF.js";var l=`/assets/jewel-case-X57MAMy5.glb`;function u(){let e=new n({color:0xd0d5d9,metalness:1,roughness:.24,envMapIntensity:.62,anisotropy:.56,clearcoat:.12,clearcoatRoughness:.28});return e.name=`SilverRecordingSurface`,e.onBeforeCompile=e=>{e.vertexShader=`varying vec2 recordingXY; varying vec3 recordingRadius;
+`+e.vertexShader,e.vertexShader=e.vertexShader.replace(`#include <begin_vertex>`,`
+      #include <begin_vertex>
+      recordingXY = position.xy;
+      recordingRadius = normalize(normalMatrix * vec3(normalize(position.xy), 0.));
+    `),e.fragmentShader=`varying vec2 recordingXY; varying vec3 recordingRadius;
+`+e.fragmentShader,e.fragmentShader=e.fragmentShader.replace(`#include <roughnessmap_fragment>`,`
+      #include <roughnessmap_fragment>
+      float radius = length(recordingXY);
+      float dataZone = smoothstep(22.8, 23.2, radius) * (1. - smoothstep(58.3, 58.6, radius));
+      float groove = sin(radius * 11.) * (1. - smoothstep(.22, .7, fwidth(radius)));
+      roughnessFactor = mix(.17, .26, dataZone) + groove * .012 * dataZone;
+    `),e.fragmentShader=e.fragmentShader.replace(`#include <lights_physical_fragment>`,`
+      #include <lights_physical_fragment>
+      // The polish follows concentric tracks instead of one fixed horizontal brush direction.
+      material.anisotropyT = normalize(cross(normal, recordingRadius));
+      material.anisotropyB = normalize(cross(normal, material.anisotropyT));
+    `),e.fragmentShader=e.fragmentShader.replace(`#include <opaque_fragment>`,`
+      vec3 eye = normalize(vViewPosition);
+      vec3 n = normalize(normal);
+      vec3 radial = normalize(recordingRadius);
+      vec3 halfLight = normalize(vec3(-.77, .54, .32) + eye);
+      vec3 projected = halfLight - dot(halfLight, n) * n;
+      float sweep = dot(radial, normalize(projected + vec3(.0001)));
+      float glancing = 1. - abs(dot(eye, n));
+      float band = pow(abs(sweep), 22.);
+      float phase = dot(radial, normalize(cross(n, projected) + vec3(.0001))) * 2.1
+        + .18 * eye.x - .12 * eye.y + radius * .0018;
+      vec3 spectrum = .5 + .5 * cos(6.283185 * (phase + vec3(0., .66, .33)));
+      float foilLightEnergy = clamp(max(max(totalSpecular.r, totalSpecular.g), totalSpecular.b), 0., 1.);
+      float diffraction = band * (.08 + .18 * foilLightEnergy) * (.55 + .45 * glancing) * dataZone;
+      outgoingLight = max(vec3(0.), outgoingLight + (spectrum - .5) * diffraction);
+      outgoingLight *= mix(.94, 1., dataZone) + groove * .009 * dataZone;
+      #include <opaque_fragment>
+    `)},e.customProgramCacheKey=()=>`radial-recording-foil-v1`,e}function d(e){let t=new n({color:0xffffff,metalness:.12,roughness:.36,clearcoat:.55,clearcoatRoughness:.27,envMapIntensity:.65});return t.name=`DiscPrint`,t.onBeforeCompile=t=>{t.vertexShader=`varying vec3 printPosition, printRadius; varying vec2 labelUv;
+`+t.vertexShader,t.vertexShader=t.vertexShader.replace(`#include <begin_vertex>`,`
+      #include <begin_vertex>
+      printPosition = position;
+      printRadius = normalize(normalMatrix * vec3(normalize(position.xy), 0.));
+      labelUv = uv;
+    `),t.fragmentShader=`varying vec3 printPosition, printRadius; varying vec2 labelUv;
+`+t.fragmentShader,t.fragmentShader=t.fragmentShader.replace(`#include <roughnessmap_fragment>`,`
+      #include <roughnessmap_fragment>
+      float radius = length(printPosition.xy);
+      float trackVisibility = 1. - smoothstep(.3, .9, fwidth(radius));
+      float groove = sin(radius * 8.) * trackVisibility;
+      roughnessFactor += groove * .025;
+    `),t.fragmentShader=t.fragmentShader.replace(`#include <opaque_fragment>`,`
+      vec3 eye = normalize(vViewPosition);
+      vec3 halfLight = normalize(vec3(-.77, .54, .32) + eye);
+      vec3 projected = halfLight - dot(halfLight, normal) * normal;
+      float sweep = dot(normalize(printRadius), normalize(projected + vec3(.0001)));
+      float sheen = pow(abs(sweep), 7.);
+      float phase = dot(normalize(printRadius), normalize(cross(normal, projected) + vec3(.0001)));
+      vec3 spectrum = .5 + .5 * cos(6.28318 * (phase + vec3(0., .66, .33)));
+      // Printed ink keeps its contrast beneath the lacquer, including dark pixel-art outlines.
+      outgoingLight = mix(outgoingLight, diffuseColor.rgb, .6);
+      outgoingLight += diffuseColor.rgb * (vec3(.065) + .02 * spectrum) * sheen;
+      outgoingLight *= 1. + groove * (.025 + .035 * sheen);
+      #include <opaque_fragment>
+    `),e&&(t.uniforms.labelFoil={value:e},t.fragmentShader=`uniform sampler2D labelFoil;
+`+t.fragmentShader,t.fragmentShader=t.fragmentShader.replace(`#include <opaque_fragment>`,`
+        vec4 lacquer = texture2D(labelFoil, labelUv);
+        float foilReflection = lacquer.a * (.23 + .10 * sheen)
+          * (.7 + .3 * abs(dot(eye, normal)));
+        outgoingLight = mix(outgoingLight, vec3(.82, .89, .96), foilReflection);
+        #include <opaque_fragment>
+      `))},t.customProgramCacheKey=()=>`printed-disc-lacquer-v4-`+Number(!!e),t}function f(){let e=new n({color:0xb9c2c9,metalness:.55,roughness:.38,envMapIntensity:.95,transparent:!0,depthWrite:!1});return e.name=`MatrixEtching`,e.onBeforeCompile=e=>{e.vertexShader=`varying vec2 matrixXY;
+`+e.vertexShader,e.vertexShader=e.vertexShader.replace(`#include <begin_vertex>`,`#include <begin_vertex>
+matrixXY = position.xy;`),e.fragmentShader=`varying vec2 matrixXY;
+`+e.fragmentShader,e.fragmentShader=e.fragmentShader.replace(`#include <opaque_fragment>`,`
+      float angle = atan(matrixXY.y, matrixXY.x) / 6.283185 + .5;
+      float radius = length(matrixXY);
+      float group = fract(angle * 4.);
+      float band = smoothstep(14.15, 14.4, radius) * (1. - smoothstep(15.2, 15.5, radius));
+      float cell = fract(angle * 112.);
+      float bars = smoothstep(.18, .3, cell) * (1. - smoothstep(.5, .62, cell));
+      float code = bars * step(.12, group) * (1. - step(.86, group));
+      float rings = exp(-pow((radius - 15.75) / max(.035, fwidth(radius)), 2.));
+      diffuseColor.a = clamp(code * band * .10 + rings * .13, 0., .19);
+      #include <opaque_fragment>
+    `)},e.customProgramCacheKey=()=>`clear-hub-matrix-v3`,e}var p,m,h;function g(e){return new t().loadAsync(e).then(e=>(e.colorSpace=i,e.flipY=!1,e)).catch(()=>void 0)}function _(){return p??=new r().loadAsync(l).then(e=>e.scene).catch(e=>{throw p=void 0,e}),m??=g(c),h??=g(s),Promise.all([p,m,h]).then(([e,t,n])=>y(e,t,n))}function v(t,r){let i=t===`ClearWindow`,o=t===`FrostedPlastic`,s=t===`DiscPolycarbonate`,c=new n({color:0xffffff,metalness:0,roughness:i?.025:s?.11:o?.21:.095,transmission:1,thickness:i?.65:s?1.2:1.4,ior:s?1.58:1.49,envMapIntensity:i?.22:s?1.05:t===`MouldedFace`?1:1.7,attenuationDistance:1/0,transparent:!0,opacity:1,side:0,depthWrite:!1});return c.name=t,c.userData.transmission={caseBuffer:{value:null},caseBufferSize:{value:new e}},c.onBeforeCompile=e=>{Object.assign(e.uniforms,c.userData.transmission),e.fragmentShader=e.fragmentShader.replace(`#include <transmission_pars_fragment>`,a.transmission_pars_fragment.replaceAll(`transmissionSamplerMap`,`caseBuffer`).replaceAll(`transmissionSamplerSize`,`caseBufferSize`).replace(`return textureBicubic( caseBuffer, fragCoord.xy, lod );`,`return textureLod( caseBuffer, fragCoord.xy, lod );`)),e.fragmentShader=e.fragmentShader.replace(`#include <opaque_fragment>`,`
+      float ndv = abs(dot(normalize(vViewPosition), normal));
+      float interfaceFresnel = .039 + .961 * pow(1. - ndv, 5.);
+      float reflectionAlpha = clamp(max(interfaceFresnel,
+        max(max(totalSpecular.r, totalSpecular.g), totalSpecular.b)), 0., .98);
+      float alpha = material.transmissionAlpha + (1. - material.transmissionAlpha) * reflectionAlpha;
+      gl_FragColor = vec4(outgoingLight / max(alpha, .0001), alpha);
+    `),e.vertexShader=`varying vec3 mouldPosition;
+`+e.vertexShader,e.vertexShader=e.vertexShader.replace(`#include <begin_vertex>`,`#include <begin_vertex>
+mouldPosition = position;`),e.fragmentShader=`varying vec3 mouldPosition;
+`+e.fragmentShader,e.fragmentShader=e.fragmentShader.replace(`#include <roughnessmap_fragment>`,`
+      #include <roughnessmap_fragment>
+      vec2 surface = mouldPosition.xy;
+      float grain = fract(sin(dot(floor(surface * 24.0), vec2(12.9898,78.233))) * 43758.5453);
+      roughnessFactor += (grain - .5) * .016;
+    `),i&&(e.fragmentShader=`
+        float hairline(vec2 p, vec2 a, vec2 b) {
+          vec2 v = b - a;
+          float t = clamp(dot(p - a, v) / dot(v, v), 0., 1.);
+          float d = length(p - a - t * v);
+          float width = max(fwidth(d), .018);
+          return (1. - smoothstep(0., width, d)) * (.018 / width)
+            * smoothstep(0., .15, t) * (1. - smoothstep(.8, 1., t));
+        }
+      `+e.fragmentShader,e.fragmentShader=e.fragmentShader.replace(`roughnessFactor += (grain - .5) * .016;`,`
+        roughnessFactor += (grain - .5) * .008;
+        float scratches = hairline(mouldPosition.xy, vec2(-32., 49.), vec2(-23., 46.))
+          + hairline(mouldPosition.xy, vec2(38., -30.), vec2(44., -28.))
+          + hairline(mouldPosition.xy, vec2(42., 45.), vec2(48., 44.));
+        roughnessFactor += scratches * .24;
+      `)),r&&t===`MouldedFace`&&(e.uniforms.mouldDetail={value:r},e.vertexShader=`varying vec2 mouldUV;
+varying vec3 mouldU, mouldV;
+`+e.vertexShader,e.vertexShader=e.vertexShader.replace(`mouldPosition = position;`,`
+        mouldPosition = position;
+        mouldUV = uv;
+        mouldU = normalize(normalMatrix * vec3(1., 0., 0.));
+        mouldV = normalize(normalMatrix * vec3(0., 1., 0.));
+      `),e.fragmentShader=`uniform sampler2D mouldDetail;
+        varying vec2 mouldUV; varying vec3 mouldU, mouldV;
+`+e.fragmentShader,e.fragmentShader=e.fragmentShader.replace(`#include <normal_fragment_maps>`,`
+        #include <normal_fragment_maps>
+        vec4 mouldSample = texture2D(mouldDetail, mouldUV);
+        float dx = texture2D(mouldDetail, mouldUV + vec2(.0032, 0.)).r
+          - texture2D(mouldDetail, mouldUV - vec2(.0032, 0.)).r;
+        float dy = texture2D(mouldDetail, mouldUV + vec2(0., .0032)).r
+          - texture2D(mouldDetail, mouldUV - vec2(0., .0032)).r;
+        normal = normalize(normal + .35 * (dx * mouldU + dy * mouldV));
+      `),e.fragmentShader=e.fragmentShader.replace(`float ndv =`,`
+        // Fine moulding relief is baked on the mesh; the broad lighting still follows its normal.
+        float face = pow(abs(dot(normal, normalize(cross(mouldU, mouldV)))), 5.);
+        float incidence = abs(dot(normalize(vViewPosition), normal));
+        vec3 mouldGlint = mouldSample.rgb * mouldSample.a * face * (.32 + .13 * incidence);
+        outgoingLight += mouldGlint;
+        totalSpecular += mouldGlint;
+        float ndv =`),e.fragmentShader=e.fragmentShader.replace(`float alpha =`,`
+        reflectionAlpha = max(reflectionAlpha, mouldSample.a * face * .36);
+        float alpha =`))},c.customProgramCacheKey=()=>`moulded-polymer-v10-`+t+Number(!!r&&t===`MouldedFace`),c}function y(e,t,r){let i=e.clone(!0),a=new Map;i.traverse(e=>{if(!(e instanceof o))return;e.geometry=e.geometry.clone();let i=e.material,s=a.get(i.name);s||(s=i.name===`DiscPrint`?d(r):i.name===`MatrixEtching`?f():i.name===`RecordingLayer`?new n({color:0xcbd1d5,metalness:1,roughness:.21,envMapIntensity:1.1}):v(i.name,t),a.set(i.name,s)),e.material=s,e.renderOrder=i.name===`ClearWindow`?2:1,e.name===`DiscRecording`&&(e.material=u())});let s=e=>{let t=i.getObjectByName(e);if(!t)throw Error(`CD asset is missing ${e}`);return t};return{root:i,tray:s(`Tray`),hinge:s(`Hinge`),cover:s(`Cover`),disc:s(`Disc`),discBody:s(`DiscBody`),label:s(`DiscLabel`)}}export{_ as t};
