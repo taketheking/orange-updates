@@ -1,1 +1,1 @@
-{"release":{"build":17,"version":"1.0.23","notes":"홈에서 최신 음악 기록을 두 열로 모아봐요. 가입과 비밀번호 재설정 안내를 개선했어요. 이제 Android 업데이트는 GitHub에서 받아요.","sha256":"dae137837ae343572a4d146c541fa224dbec43ba33c9bf95014ba2555d381afe"}}
+{"release":{"build":18,"version":"1.0.24","notes":"홈 화면에서 최근 들은 곡과 속지를 많이 쓴 곡을 CD 케이스로 볼 수 있어요. 속지 바로 쓰기 위젯을 누르면 해당 곡의 새 속지가 열려요.","sha256":"7ec0a5c7f3e08d7440df8d2b93e621ea867d50b5f8e54a1c8ac45a5cb55a6566"}}
