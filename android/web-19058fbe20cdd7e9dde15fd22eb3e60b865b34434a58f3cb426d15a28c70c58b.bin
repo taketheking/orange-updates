@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">헤드셋 위로 잎을 내민 오렌지</title>
+  <defs>
+    <path id="band" d="M47.5 145A80.5 75 0 0 1 208.5 145" fill="none" stroke-linecap="round"/>
+    <rect id="pad" x="36" y="125" width="23" height="48" rx="11.5"/>
+    <g id="pads">
+      <use xlink:href="#pad"/>
+      <use xlink:href="#pad" x="161"/>
+    </g>
+  </defs>
+  <path fill="#ff9229" d="M47.5 145A80.5 75 0 0 1 208.5 145
+    C208.5 185 181 214 141 219C93 225 47.5 195 47.5 145Z"/>
+  <g fill="#000" stroke="#000">
+    <use xlink:href="#band" stroke-width="18.5"/>
+    <use xlink:href="#pads" stroke-width="8"/>
+  </g>
+  <g fill="#f1e7cf">
+    <use xlink:href="#band" stroke="#f1e7cf" stroke-width="10.5"/>
+    <use xlink:href="#pads"/>
+  </g>
+  <path fill="#64aa68" d="M124 54C128 35 147 26 167 28Q170 28.5 169 31
+    C162 48 146 58 127 57Q123 57 124 54Z"/>
+</svg>
