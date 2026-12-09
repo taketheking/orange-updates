@@ -1,0 +1,4 @@
+Orange uses kor-static-embedding-256 by kekeappa, licensed under Apache License 2.0.
+https://huggingface.co/kekeappa/kor-static-embedding-256/tree/4740310ea181927b61327e06640255140b091bdf
+The upstream learned embeddings and WordPiece vocabulary have been converted to a row-scaled int8 table by Orange.
+The license is included in kor-static-embedding-Apache-2.0.txt.
